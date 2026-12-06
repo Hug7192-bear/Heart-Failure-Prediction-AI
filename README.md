@@ -74,9 +74,17 @@ Hệ thống được thực nghiệm trên **2 kịch bản lâm sàng** (ghi n
 
 ## 📁 5. Cấu trúc Thư mục Dự án
 
+Dự án được tổ chức theo cấu trúc tiêu chuẩn cho các bài toán Khoa học Dữ liệu và Học máy:
+
 ```text
-├── train_pipeline.py                     # Pipeline huấn luyện, tối ưu Optuna & đánh giá 10-Fold CV
-├── heart_failure_model_full_features.joblib  # Mô hình đã huấn luyện (12 đặc trưng)
-├── heart_failure_model_no_time.joblib        # Mô hình đã huấn luyện (11 đặc trưng lâm sàng)
-├── requirements.txt                      # Danh sách thư viện môi trường Python
-└── README.md                             # Tài liệu hướng dẫn dự án
+├── data/                                          # Lưu trữ dữ liệu lâm sàng (heart_failure_clinical_records_dataset.csv)
+├── models/                                        # Lưu trữ các mô hình đã huấn luyện (.joblib)
+│   ├── heart_failure_model_full_features.joblib   # Mô hình tối ưu (12 đặc trưng)
+│   └── heart_failure_model_no_time.joblib         # Mô hình tối ưu (11 đặc trưng lâm sàng)
+├── notebooks/                                     # Jupyter Notebooks khám phá dữ liệu (EDA) & thử nghiệm nhanh
+├── outputs/                                       # Các biểu đồ đánh giá (ROC, Confusion Matrix) & giải thích SHAP
+├── src/                                           # Mã nguồn chính của hệ thống
+│   ├── train_pipeline.py                          # Pipeline huấn luyện, tối ưu Optuna & đánh giá 10-Fold CV
+│   └── evaluate_and_shap.py                       # Script trực quan hóa đánh giá & giải thích mô hình SHAP
+├── requirements.txt                               # Danh sách thư viện môi trường Python
+└── README.md                                      # Tài liệu hướng dẫn cài đặt và tái lập kết quả
