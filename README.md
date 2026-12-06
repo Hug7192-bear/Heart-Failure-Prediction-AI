@@ -90,6 +90,9 @@ Heart-Failure-Prediction/
 │   └── app.py                                     # Ứng dụng Web Demo tương tác xây dựng bằng Streamlit
 ├── requirements.txt                               # Danh sách thư viện và phiên bản môi trường Python
 └── README.md                                      # Tài liệu hướng dẫn cài đặt, tái lập kết quả và chạy ứng dụng
+```
+
+---
 
 ## 🚀 6. Hướng dẫn Cài đặt Môi trường
 
