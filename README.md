@@ -74,17 +74,107 @@ Hệ thống được thực nghiệm trên **2 kịch bản lâm sàng** (ghi n
 
 ## 📁 5. Cấu trúc Thư mục Dự án
 
-Dự án được tổ chức theo cấu trúc tiêu chuẩn cho các bài toán Khoa học Dữ liệu và Học máy:
+Dự án được tổ chức theo cấu trúc mô-đun tiêu chuẩn cho các bài toán Khoa học Dữ liệu và Học máy:
 
 ```text
-├── data/                                          # Lưu trữ dữ liệu lâm sàng (heart_failure_clinical_records_dataset.csv)
-├── models/                                        # Lưu trữ các mô hình đã huấn luyện (.joblib)
-│   ├── heart_failure_model_full_features.joblib   # Mô hình tối ưu (12 đặc trưng)
-│   └── heart_failure_model_no_time.joblib         # Mô hình tối ưu (11 đặc trưng lâm sàng)
+Heart-Failure-Prediction/
+├── data/                                          # Lưu trữ dữ liệu lâm sàng gốc (heart_failure_clinical_records_dataset.csv)
+├── models/                                        # Lưu trữ các trọng số mô hình đã huấn luyện (.joblib)
+│   ├── heart_failure_model_full_features.joblib   # Mô hình tối ưu (đầy đủ 12 đặc trưng)
+│   └── heart_failure_model_no_time.joblib         # Mô hình tối ưu (11 đặc trưng lâm sàng - loại bỏ biến time)
 ├── notebooks/                                     # Jupyter Notebooks khám phá dữ liệu (EDA) & thử nghiệm nhanh
-├── outputs/                                       # Các biểu đồ đánh giá (ROC, Confusion Matrix) & giải thích SHAP
+├── outputs/                                       # Các biểu đồ đánh giá (ROC Curve, Confusion Matrix) & giải thích SHAP
 ├── src/                                           # Mã nguồn chính của hệ thống
-│   ├── train_pipeline.py                          # Pipeline huấn luyện, tối ưu Optuna & đánh giá 10-Fold CV
-│   └── evaluate_and_shap.py                       # Script trực quan hóa đánh giá & giải thích mô hình SHAP
-├── requirements.txt                               # Danh sách thư viện môi trường Python
-└── README.md                                      # Tài liệu hướng dẫn cài đặt và tái lập kết quả
+│   ├── train_pipeline.py                          # Pipeline huấn luyện, tối ưu Optuna & đánh giá Stratified 10-Fold CV
+│   ├── evaluate_and_shap.py                       # Script trực quan hóa đánh giá & giải thích mô hình SHAP
+│   └── app.py                                     # Ứng dụng Web Demo tương tác xây dựng bằng Streamlit
+├── requirements.txt                               # Danh sách thư viện và phiên bản môi trường Python
+└── README.md                                      # Tài liệu hướng dẫn cài đặt, tái lập kết quả và chạy ứng dụng
+
+## 🚀 6. Hướng dẫn Cài đặt Môi trường
+
+### Bước 1: Yêu cầu hệ thống
+* **Python:** Phiên bản `3.9` trở lên (khuyến nghị `3.10` – `3.13`).
+* **Git:** Đã cài đặt trên máy để tải mã nguồn.
+
+### Bước 2: Tải mã nguồn về máy
+Mở Terminal (hoặc Command Prompt / PowerShell) và chạy lệnh:
+```bash
+git clone https://github.com/Hug7192-bear/Heart-Failure-Prediction.git
+cd Heart-Failure-Prediction
+```
+
+### Bước 3: Khởi tạo môi trường ảo (`venv`) và cài đặt thư viện
+Việc sử dụng môi trường ảo giúp tránh xung đột phiên bản thư viện với các dự án khác trên máy:
+
+* **Đối với Windows (PowerShell / CMD):**
+  ```bash
+  python -m venv venv
+  .\venv\Scripts\activate
+  pip install --upgrade pip
+  pip install -r requirements.txt
+  ```
+  *(Lưu ý: Nếu PowerShell báo lỗi chặn chạy script, hãy chạy lệnh `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` rồi kích hoạt lại).*
+
+* **Đối với macOS / Linux:**
+  ```bash
+  python3 -m venv venv
+  source venv/bin/activate
+  pip install --upgrade pip
+  pip install -r requirements.txt
+  ```
+
+---
+
+## 🔄 7. Hướng dẫn Chạy lại Thực nghiệm & Tái lập Kết quả
+
+Toàn bộ quá trình thực nghiệm được cố định mã khởi tạo ngẫu nhiên (`RANDOM_STATE = 42`) và đóng gói trong pipeline chống rò rỉ dữ liệu (*Zero Data Leakage*) nhằm đảm bảo khả năng tái lập kết quả chính xác 100%.
+
+*(Lưu ý: Đảm bảo đã kích hoạt `(venv)` và đứng tại **thư mục gốc** `Heart-Failure-Prediction/` trước khi chạy các lệnh sau).*
+
+### 7.1. Huấn luyện, tối ưu siêu tham số và xuất bảng kết quả 10-Fold CV
+Chạy lệnh sau để thực hiện kiểm định chéo **Stratified 10-Fold CV** trên 9 cấu hình mô hình (Logistic Regression, Random Forest, XGBoost, LightGBM, CatBoost, Optuna Tuning và Soft Voting Ensemble) cho cả 2 kịch bản (12 đặc trưng và 11 đặc trưng):
+```bash
+python src/train_pipeline.py
+```
+* **Đầu ra trên Terminal:** In ra 2 bảng tổng hợp các độ đo (`Recall`, `Precision`, `F1`, `ROC-AUC`, `PR-AUC`, `Accuracy`) dưới dạng `Mean ± Std`.
+* **Đầu ra tệp tin:** Tự động lưu 2 file mô hình hoàn chỉnh vào thư mục `models/` (`heart_failure_model_full_features.joblib` và `heart_failure_model_no_time.joblib`).
+
+### 7.2. Xuất biểu đồ đánh giá trực quan và giải thích mô hình (SHAP)
+Chạy lệnh sau để trích xuất toàn bộ biểu đồ phân tích độ phân giải cao (300 DPI):
+```bash
+python src/evaluate_and_shap.py
+```
+* **Đầu ra tệp tin:** Lưu 5 biểu đồ vào thư mục `outputs/`, bao gồm:
+  1. `1_ROC_Curve_Comparison.png`: So sánh đường cong ROC-AUC giữa các mô hình.
+  2. `2_Confusion_Matrix_LightGBM.png`: Ma trận nhầm lẫn của mô hình tối ưu nhất.
+  3. `3_Feature_Importance_LightGBM.png`: Mức độ quan trọng của các chỉ số lâm sàng.
+  4. `4_SHAP_Summary_Plot.png`: Biểu đồ phân tích tác động toàn cục của từng đặc trưng.
+  5. `5_SHAP_Waterfall_Case.png`: Biểu đồ giải thích chi tiết trên một ca bệnh nguy cơ cao cụ thể.
+
+---
+
+## 🌐 8. Hướng dẫn Khởi động Giao diện Web Demo (Streamlit)
+
+Hệ thống cung cấp ứng dụng web tương tác cho phép bác sĩ/người dùng nhập các chỉ số xét nghiệm sinh hóa, lựa chọn kịch bản lâm sàng (11 hoặc 12 chỉ số) và nhận kết quả dự đoán xác suất suy tim kèm biểu đồ **SHAP Waterfall** giải thích theo thời gian thực.
+
+### Bước 1: Chạy ứng dụng Streamlit
+Tại thư mục gốc của dự án (đã kích hoạt `venv`), chạy lệnh:
+```bash
+streamlit run src/app.py
+```
+*(Nếu gặp lỗi thiếu file mô hình `.joblib`, hãy chạy lệnh `python src/train_pipeline.py` ở Mục 7.1 trước để tạo file mô hình).*
+
+### Bước 2: Truy cập và sử dụng trên trình duyệt
+1. Sau khi chạy lệnh, trình duyệt sẽ tự động mở địa chỉ mặc định: **`http://localhost:8501`**.
+2. Tại thanh công cụ bên trái (**Sidebar**):
+   * Chọn chế độ **Sàng lọc tức thời khi nhập viện (11 chỉ số)** hoặc **Tiên lượng theo dõi điều trị (12 chỉ số)**.
+   * Có thể chọn nhanh các hồ sơ bệnh án mẫu (**Ca bệnh Nguy cơ cao** hoặc **Ca bệnh An toàn**) để kiểm thử nhanh.
+3. Nhấn nút **🔍 Phân tích & Dự đoán Nguy cơ** để xem xác suất cảnh báo và biểu đồ giải thích nguyên lý của AI.
+4. Để tắt server web, quay lại cửa sổ Terminal và nhấn tổ hợp phím **`Ctrl + C`**.
+
+---
+
+## 👥 9. Thành viên Nhóm thực hiện (Nhóm 18 - UET.CS2046)
+* **Bùi Mạnh Hùng** – Phát triển Pipeline AI, Tối ưu mô hình, Giải thích SHAP & Xây dựng Web Demo Streamlit.
+* **Trần Xuân Triều** – Khảo sát dữ liệu, Xây dựng mô hình đối chứng (Baseline) & Đánh giá kết quả.
