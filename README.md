@@ -178,6 +178,6 @@ streamlit run src/app.py
 
 ---
 
-## 👥 9. Thành viên Nhóm thực hiện (Nhóm 18 - UET.CS2046)
+## 👥 9. Thành viên Nhóm thực hiện (Nhóm 19 - UET.CS2046)
 * **Bùi Mạnh Hùng** – Phát triển Pipeline AI, Tối ưu mô hình, Giải thích SHAP & Xây dựng Web Demo Streamlit.
 * **Trần Xuân Triều** – Khảo sát dữ liệu, Xây dựng mô hình đối chứng (Baseline) & Đánh giá kết quả.
